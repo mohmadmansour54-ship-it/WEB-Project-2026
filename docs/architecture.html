@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Client Architecture - VR-Lab Manager</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; padding:26px; width:1500px; font-family:"DejaVu Sans", Arial, sans-serif; color:#0f172a; background:#fff; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { font-size:13px; color:#64748b; margin-bottom:16px; }
+  .app { border:2px solid #0f172a; border-radius:12px; padding:8px 14px; font-weight:bold; text-align:center; width:280px; margin:0 auto; background:#e0e7ff; }
+  .hdr { border:1.6px solid #475569; border-radius:10px; padding:6px 12px; text-align:center; width:760px; margin:12px auto 0; font-size:13px; background:#f8fafc; }
+  .stem { width:2px; height:16px; background:#475569; margin:0 auto; }
+  .bar { height:2px; background:#475569; margin:0 90px; }
+  .pkgs { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; }
+  .pkg { border:2px solid #4338ca; border-radius:12px; padding:10px; background:#fff; position:relative; margin-top:16px; }
+  .pkg::before { content:""; position:absolute; top:-18px; left:50%; width:2px; height:16px; background:#475569; }
+  .pkg h2 { font-size:15px; margin:0 0 2px; text-align:center; color:#3730a3; }
+  .pkg .en { font-size:11px; text-align:center; color:#64748b; margin-bottom:8px; direction:ltr; }
+  .c { border:1.4px solid #94a3b8; border-radius:8px; padding:6px 8px; margin-top:7px; background:#f8fafc; font-size:12px; }
+  .c b { display:block; font-size:12.5px; direction:ltr; text-align:right; }
+  .c span { color:#475569; font-size:11px; }
+  .adm { border-style:dashed; }
+  .gui { background:#f1f5f9; }
+  .svc { margin-top:18px; border:2px solid #0f766e; border-radius:12px; padding:10px 14px; background:#f0fdfa; font-size:12.5px; }
+  .svc b { color:#0f766e; }
+  .api { margin-top:10px; border:2px dashed #64748b; border-radius:12px; padding:8px 14px; font-size:12.5px; text-align:center; color:#334155; }
+  .legend { margin-top:10px; font-size:11.5px; color:#475569; }
+</style>
+</head>
+<body>
+<h1>ארכיטקטורת צד לקוח - Braude VR-Lab Manager</h1>
+<div class="sub">חבילות לוגיות (Logic Packages) לפי שלבי תכנון הארכיטקטורה מהרצאה 3. בכל חבילה: קומפוננטה לכל פונקציה מרכזית, והכפתורים/פעולות שלה.</div>
+
+<div class="app">APP</div>
+<div class="stem"></div>
+<div class="hdr"><b>Header</b> · לוגו + בורר תפקיד + Logout &nbsp;|&nbsp; <b>BottomNav</b> · לוח בקרה / קטלוג / דוחות &nbsp;|&nbsp; <b>Router</b></div>
+<div class="stem"></div>
+<div class="bar"></div>
+
+<div class="pkgs">
+  <div class="pkg">
+    <h2>ניהול משתמשים</h2><div class="en">User management</div>
+    <div class="c"><b>Login</b><span>login button · forgotPassword</span></div>
+    <div class="c"><b>Logout</b><span>logout button</span></div>
+    <div class="c adm"><b>ManageUsers</b><span>editRole button (Admin)</span></div>
+  </div>
+
+  <div class="pkg">
+    <h2>ניהול מלאי</h2><div class="en">Inventory management</div>
+    <div class="c"><b>Dashboard</b><span>KPI cards · readiness · urgent list</span></div>
+    <div class="c"><b>Catalog</b><span>search + filter chips</span></div>
+    <div class="c"><b>ItemCard</b><span>changeStatus · BOM checklist · photo · reportFault</span></div>
+    <div class="c adm"><b>ManageItems</b><span>add / edit buttons (Admin)</span></div>
+  </div>
+
+  <div class="pkg">
+    <h2>ניהול בדיקות</h2><div class="en">Testing management</div>
+    <div class="c"><b>TestProtocol</b><span>pass / fail buttons · save button</span></div>
+    <div class="c"><b>FailDialog</b><span>suggest status + fault note</span></div>
+    <div class="c"><b>AuditLog</b><span>history list</span></div>
+    <div class="c adm"><b>ProtocolEditor</b><span>edit steps (Admin)</span></div>
+  </div>
+
+  <div class="pkg">
+    <h2>ניהול דוחות</h2><div class="en">Reports management</div>
+    <div class="c"><b>StatusReport</b><span>generate + copy button</span></div>
+    <div class="c"><b>ExportExcel</b><span>export button</span></div>
+  </div>
+
+  <div class="pkg">
+    <h2>ניהול ממשק</h2><div class="en">GUI management</div>
+    <div class="c gui"><b>StatusBadge</b></div>
+    <div class="c gui"><b>KpiCard</b></div>
+    <div class="c gui"><b>ItemRow</b></div>
+    <div class="c gui"><b>Button / Icon</b></div>
+    <div class="c gui"><b>Modal / Toast</b></div>
+  </div>
+</div>
+
+<div class="svc"><b>שכבת שירות ונתונים (store / model)</b> · הממשק הציבורי היחיד לנתונים: getItems, getItem, setStatus, togglePart, saveTest, addLog, readiness, whatsappReport, inventoryCsv, can(role). כל החבילות פונות רק אליו, ולא אחת לשנייה.</div>
+<div class="api">REST API (צד שרת, בהמשך הקורס): getUser · getItems · updateItem · addTestResult · addLogEntry · uploadPhoto · exportInventory &nbsp;|&nbsp; APIs חיצוניים: Clipboard API, Camera (input capture), Cloudinary/S3</div>
+<div class="legend">מסגרת מקווקוות = קומפוננטה של מנהל מעבדה בלבד. התלות היא בכיוון אחד בלבד: מלמעלה למטה (APP, חבילות, store, API).</div>
+</body>
+</html>
